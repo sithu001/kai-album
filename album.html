@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+    <title>Kai's Album</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #fff5f0 0%, #ffe6e8 100%);
+            font-family: 'Quicksand', sans-serif;
+            color: #49281a;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* floating hearts romantic background */
+        .love-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .floating-love {
+            position: absolute;
+            font-size: 1rem;
+            opacity: 0.2;
+            animation: floatAround 22s infinite linear;
+            color: #e68484;
+            user-select: none;
+        }
+
+        @keyframes floatAround {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 0.25;
+            }
+
+            90% {
+                opacity: 0.25;
+            }
+
+            100% {
+                transform: translateY(-20vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* main container - fully responsive */
+        .loveframe-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 1.2rem 1.2rem 2.5rem;
+            position: relative;
+            z-index: 2;
+            width: 100%;
+        }
+
+        /* romantic header with love sign - MOBILE FIRST */
+        .love-sign-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .sign-badge {
+            display: inline-block;
+            background: rgba(255, 220, 220, 0.7);
+            backdrop-filter: blur(8px);
+            padding: 0.25rem 1.2rem;
+            border-radius: 100px;
+            font-size: 0.7rem;
+            letter-spacing: 1.5px;
+            color: #c25a5a;
+            border: 1px solid #ffb7b7;
+            margin-bottom: 0.8rem;
+        }
+
+        .love-sign {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #d45a5a, #ff8c8c, #b63e3e);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            filter: drop-shadow(0 4px 12px rgba(200, 80, 80, 0.25));
+        }
+
+        .love-sign i {
+            font-size: 2rem;
+            color: #e66a6a;
+            background: none;
+            -webkit-background-clip: unset;
+            background-clip: unset;
+            text-shadow: 0 2px 6px rgba(230, 100, 100, 0.4);
+        }
+
+        .romantic-tagline {
+            font-size: 0.85rem;
+            font-weight: 400;
+            color: #ac6e6e;
+            background: rgba(255, 245, 240, 0.7);
+            display: inline-block;
+            padding: 0.3rem 1.2rem;
+            border-radius: 40px;
+            margin-top: 0.6rem;
+            backdrop-filter: blur(4px);
+        }
+
+        /* filter bar - scrollable on mobile */
+        .frame-filter {
+            display: flex;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            justify-content: flex-start;
+            gap: 0.7rem;
+            margin-bottom: 2rem;
+            padding-bottom: 0.5rem;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: thin;
+        }
+
+        .frame-filter::-webkit-scrollbar {
+            height: 3px;
+        }
+
+        .filter-frame-btn {
+            background: rgba(255, 245, 245, 0.9);
+            border: 1.5px solid #ffbfbf;
+            padding: 0.5rem 1.2rem;
+            border-radius: 60px;
+            font-weight: 600;
+            font-family: 'Quicksand', sans-serif;
+            color: #aa5e5e;
+            cursor: pointer;
+            transition: 0.2s;
+            backdrop-filter: blur(4px);
+            font-size: 0.8rem;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .filter-frame-btn i {
+            margin-right: 6px;
+            font-size: 0.75rem;
+        }
+
+        .filter-frame-btn:hover {
+            background: #ffe2e2;
+            transform: translateY(-2px);
+        }
+
+        .filter-frame-btn.active {
+            background: #e67878;
+            border-color: #e67878;
+            color: white;
+            box-shadow: 0 5px 12px rgba(230, 100, 100, 0.3);
+        }
+
+        /* ====== 4 FRAMES PER ROW ON LAPTOP - MODIFIED GRID SYSTEM ====== */
+        /* Using CSS Grid for perfect row control on desktop, while keeping masonry on mobile */
+        .photo-frame-gallery {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.2rem;
+            transition: all 0.2s;
+        }
+
+        /* responsive breakpoints - tablet: 2-3 columns, mobile: 1 column */
+        @media (max-width: 1100px) and (min-width: 769px) {
+            .photo-frame-gallery {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 1rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .photo-frame-gallery {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1rem;
+            }
+
+            .loveframe-container {
+                padding: 1rem 1rem 2rem;
+            }
+        }
+
+        @media (max-width: 580px) {
+            .photo-frame-gallery {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .love-sign {
+                font-size: 2rem;
+                gap: 6px;
+            }
+
+            .love-sign i {
+                font-size: 1.6rem;
+            }
+        }
+
+        /* photo card with love-sign frame design — touch friendly */
+        .frame-card {
+            position: relative;
+            border-radius: 28px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            width: 100%;
+            break-inside: avoid;
+        }
+
+        /* romantic double-border frame with heart ornaments */
+        .love-frame {
+            background: #fff8f2;
+            padding: 10px 10px 16px 10px;
+            border-radius: 32px;
+            box-shadow: 0 15px 25px -12px rgba(90, 40, 40, 0.2);
+            border: 1px solid #ffe0e0;
+            transition: transform 0.25s, box-shadow 0.25s;
+            position: relative;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .love-frame::before {
+            content: "❤️";
+            position: absolute;
+            top: -8px;
+            left: -8px;
+            font-size: 18px;
+            opacity: 0.8;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+            z-index: 1;
+        }
+
+        .love-frame::after {
+            content: "❤️";
+            position: absolute;
+            bottom: -8px;
+            right: -8px;
+            font-size: 18px;
+            opacity: 0.8;
+            z-index: 1;
+        }
+
+        .corner-love-left {
+            position: absolute;
+            bottom: 6px;
+            left: 8px;
+            font-size: 14px;
+            color: #e67979;
+            opacity: 0.7;
+            z-index: 2;
+        }
+
+        .corner-love-right {
+            position: absolute;
+            top: 6px;
+            right: 8px;
+            font-size: 14px;
+            color: #e67979;
+            opacity: 0.7;
+            z-index: 2;
+        }
+
+        .frame-card:active .love-frame {
+            transform: scale(0.99);
+        }
+
+        @media (hover: hover) {
+            .frame-card:hover .love-frame {
+                transform: translateY(-5px);
+                box-shadow: 0 22px 32px -14px rgba(150, 70, 70, 0.3);
+                border-color: #ffc5c5;
+                background: #fffffc;
+            }
+
+            .frame-card:hover .img-frame img {
+                transform: scale(1.02);
+            }
+        }
+
+        .img-frame {
+            overflow: hidden;
+            border-radius: 24px;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .img-frame img {
+            width: 100%;
+            display: block;
+            transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            aspect-ratio: 4/3;
+            object-fit: cover;
+        }
+
+        .photo-caption {
+            text-align: center;
+            padding: 0.6rem 0.3rem 0.2rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .photo-title-frame {
+            font-weight: 700;
+            font-family: 'Playfair Display', serif;
+            color: #ab5f5f;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .photo-desc-frame {
+            font-size: 0.7rem;
+            color: #b27a7a;
+            margin-top: 4px;
+            line-height: 1.3;
+            padding: 0 4px;
+        }
+
+        .love-stamp {
+            display: inline-block;
+            font-size: 0.6rem;
+            background: #fae2e2;
+            border-radius: 30px;
+            padding: 0.2rem 0.7rem;
+            margin-top: 6px;
+            color: #c66969;
+            align-self: center;
+        }
+
+        /* Lightbox - fully mobile responsive */
+        .romantic-lb {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(40, 20, 25, 0.96);
+            backdrop-filter: blur(18px);
+            z-index: 3000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            visibility: hidden;
+            opacity: 0;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .romantic-lb.active {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .lb-love-container {
+            max-width: 92vw;
+            max-height: 88vh;
+            background: #fffaf3;
+            border-radius: 48px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 30px 45px rgba(0, 0, 0, 0.5);
+            border: 6px double #ffafaf;
+            position: relative;
+            width: 90%;
+        }
+
+        .lb-love-container::before {
+            content: "✨";
+            position: absolute;
+            top: -12px;
+            left: 12px;
+            font-size: 22px;
+            opacity: 0.9;
+        }
+
+        .lb-love-container::after {
+            content: "✨";
+            position: absolute;
+            bottom: -12px;
+            right: 12px;
+            font-size: 22px;
+        }
+
+        .lb-img-love {
+            max-width: 100%;
+            max-height: 62vh;
+            width: 100%;
+            display: block;
+            object-fit: contain;
+            background: #f8ede8;
+        }
+
+        .lb-info-love {
+            padding: 0.8rem 1.2rem 1.2rem;
+            text-align: center;
+        }
+
+        .lb-info-love h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            color: #be5e5e;
+        }
+
+        .lb-info-love p {
+            font-size: 0.85rem;
+            margin-top: 6px;
+        }
+
+        .close-lb-love {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            background: rgba(230, 120, 120, 0.85);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: white;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+            transition: 0.2s;
+            z-index: 10;
+        }
+
+        .close-lb-love:active {
+            transform: scale(0.92);
+        }
+
+        @media (min-width: 768px) {
+            .close-lb-love:hover {
+                background: #d64a4a;
+                transform: rotate(90deg);
+            }
+        }
+
+        .no-frame-results {
+            text-align: center;
+            padding: 2rem;
+            background: rgba(255, 245, 235, 0.8);
+            border-radius: 60px;
+            color: #bf7e7e;
+            margin-top: 1rem;
+        }
+
+        .romantic-footer-frame {
+            margin-top: 2rem;
+            text-align: center;
+            padding-top: 1rem;
+            border-top: 1px solid #ffcfcf;
+            font-size: 0.7rem;
+            color: #bc8a8a;
+        }
+
+        /* touch optimization */
+        .filter-frame-btn,
+        .frame-card,
+        .close-lb-love {
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* smooth fade-in for grid items */
+        .frame-card {
+            animation: framePop 0.35s ease forwards;
+            opacity: 0;
+        }
+
+        @keyframes framePop {
+            0% {
+                opacity: 0;
+                transform: scale(0.94);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="love-bg" id="floatingBg"></div>
+
+    <div class="loveframe-container">
+        <div class="love-sign-header">
+            <div class="sign-badge"><i class="fas fa-star-of-life"></i> lovely kai <i class="fas fa-star-of-life"></i>
+            </div>
+            <div class="love-sign">
+                <i class="fas fa-heart"></i>
+                <span>Kai's Album</span>
+                <i class="fas fa-heart"></i>
+            </div>
+            <div class="romantic-tagline">
+                <i class="fas fa-camera-retro"></i> every moment wrapped with love
+            </div>
+        </div>
+
+        <div class="frame-filter" id="frameFilterBar">
+            <button class="filter-frame-btn active" data-filter="all"><i class="fas fa-heart"></i> All</button>
+            <button class="filter-frame-btn" data-filter="adore"><i class="fas fa-grin-hearts"></i> Adore</button>
+            <button class="filter-frame-btn" data-filter="forever"><i class="fas fa-infinity"></i> Forever</button>
+            <button class="filter-frame-btn" data-filter="twilight"><i class="fas fa-moon"></i> Twilight</button>
+            <button class="filter-frame-btn" data-filter="bloom"><i class="fas fa-feather-alt"></i> Bloom</button>
+        </div>
+
+        <div class="photo-frame-gallery" id="frameGallery"></div>
+        <div id="noFrameMsg" style="display: none;" class="no-frame-results">
+            <i class="fas fa-heart-broken" style="font-size: 1.8rem; margin-bottom: 8px;"></i>
+            <p>No framed memories yet ... but love signs are everywhere 💗</p>
+        </div>
+
+        <div class="romantic-footer-frame">
+            <i class="fas fa-heartbeat"></i> tap any photo to feel the love <i class="fas fa-heartbeat"></i>
+        </div>
+    </div>
+
+    <!-- Lightbox -->
+    <div id="frameLightbox" class="romantic-lb">
+        <div class="close-lb-love" id="closeFrameLb"><i class="fas fa-times"></i></div>
+        <div class="lb-love-container">
+            <img class="lb-img-love" id="frameLbImg" alt="loved moment">
+            <div class="lb-info-love">
+                <h3 id="frameLbTitle"></h3>
+                <p id="frameLbDesc"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Romantic collection with real local img paths (as per your existing structure)
+        // Note: All images are referenced from "img/" folder. Make sure your images exist there.
+        // For demonstration, we keep your current paths. If images missing, placeholder or default would be visible.
+        const framedMemories = [
+            { id: 1, title: "Endless Adoration", description: "In your eyes, I found my universe.", category: "adore", img: "img/img1.jpg", alt: "romantic couple" },
+            { id: 2, title: "Promise Kept", description: "Love beyond time and space.", category: "forever", img: "img/img2.jpg", alt: "sunset hug" },
+            { id: 3, title: "Stolen Glance", description: "That magical first glimpse.", category: "adore", img: "img/img3.jpg", alt: "eye contact" },
+            { id: 4, title: "Moonlit Whisper", description: "Under the silver crescent.", category: "twilight", img: "img/img4.jpg", alt: "moon night" },
+            { id: 5, title: "Rose Serenade", description: "Petals speak what hearts feel.", category: "bloom", img: "img/img5.jpg", alt: "red roses" },
+            { id: 6, title: "Timeless Vow", description: "Two souls, one destiny.", category: "forever", img: "img/img6.jpg", alt: "ring hands" },
+            { id: 7, title: "Golden Embrace", description: "Dusk kisses the lovers.", category: "twilight", img: "img/img7.jpg", alt: "golden hour" },
+            { id: 8, title: "Garden of Hearts", description: "Blooming affection in spring.", category: "bloom", img: "img/img8.jpg", alt: "flower field" },
+            { id: 9, title: "Cherish", description: "Everyday moments of pure love.", category: "adore", img: "img/img9.jpg", alt: "cafe couple" },
+            { id: 10, title: "Infinity Knot", description: "Bound together forevermore.", category: "forever", img: "img/img10.jpg", alt: "older couple" },
+            { id: 11, title: "Starlit Dance", description: "The night sings our song.", category: "twilight", img: "img/img11.jpg", alt: "dance stars" },
+            { id: 12, title: "Velvet Petals", description: "Soft as true romance.", category: "bloom", img: "img/img12.jpg", alt: "rose closeup" },
+            { id: 13, title: "Heartfelt Laughter", description: "Joyful love is the best melody.", category: "adore", img: "img/img13.jpg", alt: "laughing couple" },
+            { id: 14, title: "Eternal Flame", description: "Love that never fades.", category: "forever", img: "img/img14.jpg", alt: "candlelight" },
+            { id: 15, title: "Dusk Reverie", description: "The horizon painted with passion.", category: "twilight", img: "img/img15.jpg", alt: "sunset ocean" },
+            { id: 16, title: "Blossom Kiss", description: "Cherry blossoms & tender hearts.", category: "bloom", img: "img/img16.jpg", alt: "spring trees" },
+            { id: 17, title: "Secret Garden", description: "Where love blooms wild.", category: "bloom", img: "img/img17.jpg", alt: "secret garden" },
+            { id: 18, title: "Forever Young", description: "Love that never grows old.", category: "forever", img: "img/img18.jpg", alt: "timeless" },
+            { id: 19, title: "Midnight Stars", description: "Constellations of our hearts.", category: "twilight", img: "img/img19.jpg", alt: "starry night" },
+            { id: 20, title: "Sweet Surrender", description: "Falling deeper every day.", category: "adore", img: "img/img20.jpg", alt: "couple embrace" },
+            { id: 21, title: "Morning Dew", description: "Fresh as love's first light.", category: "bloom", img: "img/img21.jpg", alt: "morning flowers" },
+            { id: 22, title: "Silent Vows", description: "Words unspoken yet deeply felt.", category: "forever", img: "img/img22.jpg", alt: "silent promise" },
+            { id: 23, title: "Twilight Magic", description: "Where dreams and love meet.", category: "twilight", img: "img/img23.jpg", alt: "magical dusk" },
+            { id: 24, title: "Gentle Touch", description: "A caress that speaks volumes.", category: "adore", img: "img/img24.jpg", alt: "tender touch" },
+            { id: 25, title: "Eternal Spring", description: "Love in full blossom forever.", category: "bloom", img: "img/img25.jpg", alt: "spring love" }
+        ];
+
+        const galleryFrame = document.getElementById('frameGallery');
+        const filterFrameBtns = document.querySelectorAll('.filter-frame-btn');
+        const noFrameMsgDiv = document.getElementById('noFrameMsg');
+        let activeFrameFilter = 'all';
+
+        // Lightbox elements
+        const frameLightbox = document.getElementById('frameLightbox');
+        const frameLbImg = document.getElementById('frameLbImg');
+        const frameLbTitle = document.getElementById('frameLbTitle');
+        const frameLbDesc = document.getElementById('frameLbDesc');
+        const closeFrameBtn = document.getElementById('closeFrameLb');
+
+        // Helper to get category icon for stamp
+        function getCategoryIcon(cat) {
+            if (cat === 'adore') return '💗';
+            if (cat === 'forever') return '💍';
+            if (cat === 'twilight') return '🌙';
+            if (cat === 'bloom') return '🌸';
+            return '❤️';
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/[&<>]/g, function (m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
+        }
+
+        // Render gallery using CSS grid (4 per row on laptop)
+        function renderFrameGallery() {
+            const filtered = activeFrameFilter === 'all'
+                ? framedMemories
+                : framedMemories.filter(m => m.category === activeFrameFilter);
+
+            if (filtered.length === 0) {
+                galleryFrame.style.display = 'none';
+                noFrameMsgDiv.style.display = 'block';
+                return;
+            }
+            galleryFrame.style.display = 'grid';
+            noFrameMsgDiv.style.display = 'none';
+
+            // Clear with fade effect
+            galleryFrame.style.opacity = '0';
+            setTimeout(() => {
+                galleryFrame.innerHTML = '';
+                filtered.forEach((photo, index) => {
+                    const card = document.createElement('div');
+                    card.className = 'frame-card';
+                    card.setAttribute('data-id', photo.id);
+                    // Custom animation delay for staggered entrance
+                    card.style.animationDelay = `${index * 0.03}s`;
+                    card.innerHTML = `
+          <div class="love-frame">
+            <div class="corner-love-left"><i class="fas fa-heart"></i></div>
+            <div class="corner-love-right"><i class="fas fa-heart"></i></div>
+            <div class="img-frame">
+              <img src="${photo.img}" alt="${photo.alt}" loading="lazy" onerror="this.onerror=null; this.src='https://picsum.photos/id/169/500/600';">
+            </div>
+            <div class="photo-caption">
+              <div class="photo-title-frame">
+                <i class="fas fa-heart" style="font-size: 9px; color: #e67878;"></i>
+                ${escapeHtml(photo.title)}
+                <i class="fas fa-heart" style="font-size: 9px; color: #e67878;"></i>
+              </div>
+              <div class="photo-desc-frame">${escapeHtml(photo.description)}</div>
+              <div class="love-stamp"><i class="fas fa-ribbon"></i> ${getCategoryIcon(photo.category)} ${photo.category}</div>
+            </div>
+          </div>
+        `;
+                    card.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        openFrameLightbox(photo);
+                    });
+                    galleryFrame.appendChild(card);
+                });
+                galleryFrame.style.opacity = '1';
+            }, 20);
+        }
+
+        function openFrameLightbox(photo) {
+            frameLbImg.src = photo.img;
+            // fallback if image fails loading in lightbox
+            frameLbImg.onerror = function () {
+                this.onerror = null;
+                this.src = 'https://picsum.photos/id/169/800/600';
+            };
+            frameLbTitle.innerText = photo.title;
+            frameLbDesc.innerText = photo.description;
+            frameLightbox.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeFrameLightbox() {
+            frameLightbox.classList.remove('active');
+            document.body.style.overflow = '';
+            // don't clear src immediately to avoid flicker, but reset after transition
+            setTimeout(() => {
+                if (!frameLightbox.classList.contains('active')) {
+                    frameLbImg.src = '';
+                }
+            }, 300);
+        }
+
+        function setActiveFrameFilter(filterVal) {
+            filterFrameBtns.forEach(btn => {
+                if (btn.getAttribute('data-filter') === filterVal) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+        }
+
+        // Filter event listeners
+        filterFrameBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const filterVal = btn.getAttribute('data-filter');
+                if (activeFrameFilter === filterVal) return;
+                activeFrameFilter = filterVal;
+                setActiveFrameFilter(activeFrameFilter);
+                renderFrameGallery();
+                // smooth scroll after filter for better UX
+                document.querySelector('.photo-frame-gallery').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+
+        closeFrameBtn.addEventListener('click', closeFrameLightbox);
+        frameLightbox.addEventListener('click', (e) => {
+            if (e.target === frameLightbox) closeFrameLightbox();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && frameLightbox.classList.contains('active')) closeFrameLightbox();
+        });
+
+        // floating hearts background generator (romantic atmosphere)
+        function createFloatingHearts() {
+            const bgContainer = document.getElementById('floatingBg');
+            // Clear any existing ones to avoid duplicates
+            bgContainer.innerHTML = '';
+            const loveSymbols = ['❤️', '💖', '🌸', '🌹', '💕', '✨', '🌺', '💗', '🌷', '💘'];
+            for (let i = 0; i < 36; i++) {
+                const heartSpan = document.createElement('div');
+                heartSpan.classList.add('floating-love');
+                heartSpan.innerHTML = loveSymbols[Math.floor(Math.random() * loveSymbols.length)];
+                const size = Math.random() * 24 + 10;
+                heartSpan.style.fontSize = size + 'px';
+                heartSpan.style.left = Math.random() * 100 + '%';
+                heartSpan.style.animationDuration = Math.random() * 20 + 14 + 's';
+                heartSpan.style.animationDelay = Math.random() * 18 + 's';
+                heartSpan.style.opacity = Math.random() * 0.35 + 0.1;
+                bgContainer.appendChild(heartSpan);
+            }
+        }
+        createFloatingHearts();
+
+        // preload images for smoother experience (optional but helps)
+        function preloadImages() {
+            framedMemories.forEach(m => {
+                const img = new Image();
+                img.src = m.img;
+                img.onerror = () => { }; // silent fail
+            });
+        }
+        preloadImages();
+
+        renderFrameGallery();
+
+        // add year to footer dynamically
+        const footerYear = document.createElement('span');
+        footerYear.style.marginLeft = '10px';
+        footerYear.innerHTML = `✧ love sign · ${new Date().getFullYear()} ✧`;
+        document.querySelector('.romantic-footer-frame').appendChild(footerYear);
+
+        // Optional: simple window resize handler to maintain grid integrity (nothing heavy needed)
+        window.addEventListener('resize', () => {
+            // just reflow preservation: no action needed, grid is responsive.
+        });
+    </script>
+</body>
+
+</html>
